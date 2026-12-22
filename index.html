@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wedding client dashboard</title>
+<meta name="claude:search" content="A private client tracker for a wedding DJ. It follows each couple from inquiry, quote and deposit through planning file, playlists and thank-you email, and lists what is due now. A tangerine header stacks booked weddings by month like an equalizer. Also a CRM, booking pipeline or wedding planner board.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Unbounded:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16100d);--ink:light-dark(#1d1310,#f7ece6);--soft:light-dark(#6b5a53,#bba79d);--line:light-dark(#e6dbd5,#3a2c25);--fill:light-dark(#fbf0ea,#241914);--band:#ff6d33;--on:#1d1310;--hot:light-dark(#b93a08,#ff8f5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Unbounded,Figtree,sans-serif;line-height:1.1;margin:0;font-weight:700}
+h1{font-size:clamp(22px,3.6vw,36px)}h2{font-size:20px}h3{font-size:16px;margin:0}p{margin:0}
+header,main{padding-inline:max(16px,calc((100vw - 1160px)/2))}
+header{background:var(--band);color:var(--on);padding-top:24px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+button,.btn{font:600 15px/1.2 Figtree,sans-serif;min-height:44px;padding:10px 16px;border-radius:8px;border:1.5px solid var(--ink);background:transparent;color:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+header button{border-color:var(--on)}header .main{background:var(--on);color:#fff;border-color:var(--on)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}header :focus-visible{outline-color:#fff}
+#eq{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;align-items:end;margin-top:22px;min-height:150px}
+#eq>div{display:flex;flex-direction:column;gap:3px}
+#eq button{min-height:26px;padding:0;border:0;border-radius:3px;background:var(--on);color:#fff;font-size:13px;width:100%}
+#eq button.open{background:transparent;box-shadow:inset 0 0 0 1.5px var(--on);color:var(--on)}
+#eq span{font-size:13px;font-weight:600;text-align:center;border-top:2px solid var(--on);padding-top:3px}
+.note{font-size:14px;padding:8px 0 14px}
+nav{display:flex;gap:4px;padding-top:8px}
+nav a{padding:12px 16px;color:var(--on);font-weight:700;text-decoration:none;border-radius:8px 8px 0 0}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+main{padding-block:28px 72px}
+section>h2{margin-bottom:6px}.sub{color:var(--soft);margin-bottom:18px}
+.task{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.task b{font-size:17px}.task .due{font-weight:700}.late{color:var(--hot)}.dim{color:var(--soft)}
+.group{margin-bottom:36px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{margin:0 0 14px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input,textarea,select{font:16px/1.4 Figtree,sans-serif;width:100%;min-height:44px;padding:9px 11px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{resize:vertical}label{display:block;font-size:14px;font-weight:600}label>*{margin-top:4px;font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.wide{grid-column:1/-1}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-size:14px;color:var(--soft);font-weight:600}
+td,th{padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td button{border:0;padding:0;min-height:0;font-size:16px;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px}
+dialog{border:0;padding:0;margin:0 0 0 auto;width:min(680px,100vw);max-width:none;height:100dvh;max-height:none;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}
+.head{background:var(--fill);padding:20px}.in{padding:20px;display:grid;gap:26px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.tick{width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;font-size:17px}.tick[aria-pressed=true]{background:var(--band);border-color:var(--band);color:var(--on)}
+.step.next{background:var(--fill);margin-inline:-12px;padding-inline:12px;border-radius:8px}
+.step .btn,.step button:not(.tick){min-height:40px;font-size:14px;padding:8px 12px}
+.box{background:var(--fill);border-radius:10px;padding:16px;display:grid;gap:12px}
+.warn{background:var(--band);color:var(--on);padding:10px 14px;border-radius:8px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;width:max-content;max-width:calc(100vw - 32px);z-index:9;font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:600px){.task{grid-template-columns:minmax(0,1fr) auto}.task .due{grid-column:1/-1}table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 7em}.stack td::before{content:attr(data-l);float:left;width:7em;margin-left:-7em;color:var(--soft);font-size:14px}.stack td:empty{display:none}nav a{padding:12px}}
+</style></head><body>
+<header>
+ <div class="top"><h1>G Yoder Audio Expressions</h1><div class="row"><button id="sync">Sync from Google Calendar</button><button class="main" id="add">Add inquiry</button></div></div>
+ <div id="eq" role="group" aria-label="Weddings by month"></div>
+ <p class="note" id="sum">Loading your weddings…</p>
+ <nav><a href="#todo">To do</a><a href="#weddings">Weddings</a><a href="#templates">Templates</a></nav>
+</header>
+<main>
+ <section id="v-todo"><div class="group"><h2>Do now</h2><p class="sub" id="nowsub"></p><div id="now"></div></div><div class="group"><h2>Coming up</h2><p class="sub">Due in the next 60 days</p><div id="soon"></div></div></section>
+ <section id="v-weddings" hidden><h2>All weddings</h2><p class="sub" id="money"></p><div class="row chips" id="chips"></div><label for="q">Search name, venue or email</label><input id="q" type="search" style="margin:4px 0 14px"><table class="stack"><thead><tr><th>Date<th>Couple<th>Venue<th>Quote<th>Next step</tr></thead><tbody id="rows"></tbody></table></section>
+ <section id="v-templates" hidden><h2>Templates and settings</h2><p class="sub">Changes save when you leave a field. The words in curly brackets are filled in for each couple: {name} {first} {date} {venue} {address} {quote} {retainer} {balance} {quote2} {balance2} {doc}</p><div id="tpl" class="grid"></div></section>
+</main>
+<dialog id="dlg" aria-labelledby="dname"><div class="head"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:start"><h2 id="dname"></h2><button id="close">Close</button></div><p id="dwhen" class="dim"></p></div><div class="in"><div id="clash" class="warn" hidden></div><div id="paste"></div><div id="mail"></div><div id="steps"></div><div id="form"></div><div id="danger" class="row"></div></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+/*PURE*/
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const D=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+const addM=(s,n)=>{const d=D(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return iso(d)};
+const gap=(a,b)=>Math.round((D(b)-D(a))/864e5);
+const okDate=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')&&iso(D(s))===s;
+const plain=s=>String(s||'').replace(/<br\s*\/?>|<\/(p|div|blockquote)>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+const findMail=t=>(t.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/)||[''])[0];
+const findPhone=t=>(t.match(/(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}/)||[''])[0];
+function parseInquiry(t){t=plain(t);const g=k=>{const m=t.match(new RegExp('^[ \\t]*(?:'+k+')[ \\t]*[:\\t][ \\t]*(.+)$','im'));return m?m[1].trim():''};
+ let date=g('event date|wedding date|date'),m;if(!okDate(date)){if(m=date.match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/))date=(m[3].length<4?'20'+m[3]:m[3])+'-'+pad(m[1])+'-'+pad(m[2]);else{const d=new Date(date);date=date&&!isNaN(d)?iso(d):''}}
+ const c=t.match(/^[ \t]*(?:comments|message)[ \t]*[:\t][ \t]*([\s\S]+)/im);
+ return{name:g('name|your name|full name'),email:findMail(g('email|e-mail|email address')||t),phone:g('phone|phone number')||findPhone(t),date:okDate(date)?date:'',venue:g('venue|location|event location'),notes:c?c[1].trim():''}}
+function parseEvent(e){const t=plain(e.description),made=(e.created||'').slice(0,10),n=r=>{const m=t.match(r);return m?+m[1].replace(/,/g,''):null};
+ const pd=t.match(/(?<![\d-])(\d{1,2})[-\/](\d{1,2})[-\/](\d{2})(?!\d)/),dep=pd?'20'+pd[3]+'-'+pad(pd[1])+'-'+pad(pd[2]):made;
+ const link=((e.attachments||[]).map(a=>a.fileUrl).concat(plain(e.description).match(/https:\/\/docs\.google\.com\/document\/\S+/)||[])).find(u=>/^https:\/\/docs\.google\.com\/document\//.test(u||''))||'';
+ const c={name:String(e.summary||'').replace(/\s*wedding\s*$/i,'').trim(),date:(e.start.date||e.start.dateTime).slice(0,10),venue:e.location||'',email:findMail(t),phone:findPhone(t),quote:n(/quoted\s*\$?\s*(\d[\d,]*)/i),deposit:n(/(?:paid|received|deposit)[^\d$\n]*\$?\s*(\d{3,5})\b/i),method:/venmo/i.test(t)?'Venmo':'',notes:'',status:'active',created:made,eventId:e.id,eventUrl:e.htmlLink||'',docUrl:link,spotify:'',apple:'',steps:{quoted:dep,confirmed:dep,asked:dep,deposit:dep,calendar:made}};
+ if(link)c.steps.doc=(e.updated||made).slice(0,10);return c}
+const STEPS=[['quoted','Quote sent'],['confirmed','Couple said yes'],['asked','Deposit requested'],['deposit','Deposit received'],['calendar','On Google Calendar in Tangerine'],['doc','Planning file emailed'],['songs','Playlists built in Spotify and Apple Music'],['final','Balance paid'],['thanks','Thank-you email sent'],['photos','Photos received']];
+function tasks(c,today,set){if(c.status==='lost')return[];const s=c.steps||{},out=[],p=(k,t,due)=>out.push({k,t,due,c}),past=c.date&&c.date<today;
+ if(!s.deposit&&!past){if(!s.quoted)p('quoted','Send the quote',c.created||today);else if(!s.confirmed)p('confirmed','Follow up on the quote',addD(s.quoted,7));else if(!s.asked)p('asked','Ask for the deposit',s.confirmed);else p('deposit','Check for the deposit',addD(s.asked,7))}
+ if(s.deposit&&c.date){if(!past){if(!s.calendar)p('calendar','Add to Google Calendar',s.deposit);if(!s.doc)p('doc','Create and email the planning file',[addM(c.date,-(set.months||4)),s.deposit].sort()[1]);if(!s.songs)p('songs','Build the playlists',addD(c.date,-5))}
+  if(c.date<=today&&!s.final)p('final','Confirm the balance was paid',c.date);
+  if(past&&!s.thanks)p('thanks','Send the thank-you email',addD(c.date,21));
+  if(past&&s.thanks&&!s.photos)p('photos','Check for photos',addD(s.thanks,21))}
+ return out}
+const stage=(c,today)=>c.status==='lost'?'Not booked':c.date&&c.date<today?(c.steps.deposit?'Past':'Not booked'):c.steps.deposit?'Booked':'Inquiries';
+function fill(t,c,set){const r=set.retainer??400,q=+c.quote||0,q2=q-(set.off??100),usd=n=>'$'+n.toLocaleString('en-US'),v={name:c.name,first:(c.name||'').split(/\s/)[0],date:c.date?D(c.date).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'(date)',venue:(c.venue||'(venue)').split(',')[0],address:c.venue||'',quote:q?usd(q):'(price)',retainer:usd(r),balance:q?usd(q-(c.deposit||r)):'(price)',quote2:q?usd(q2):'(price)',balance2:q?usd(q2-r):'(price)',doc:c.docUrl||'(planning file link)'};return String(t||'').replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m)}
+/*END*/
+{
+const $=i=>document.getElementById(i),h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>iso(new Date()),nice=(s,y)=>s?D(s).toLocaleDateString('en-US',{month:'short',day:'numeric',...(y?{year:'numeric'}:{})}):'No date yet',usd=n=>'$'+Number(n).toLocaleString('en-US'),https=u=>/^https:\/\//.test(u||'')?u:'';
+const BASE={months:4,retainer:400,off:100,quoteS:'DJ quote for {date}',quoteB:'Quote for {date} at {venue}\n\nTotal: {quote}\nNon-refundable retainer: {retainer}\nDue the day of the wedding: {balance}',askS:'Deposit for {date}',askB:'I would love to be your DJ on {date}. To hold the date, please send the {retainer} non-refundable retainer.',docS:'Planning file for your wedding',docB:'Here is your planning file:\n{doc}',thanksS:'Thank you!',thanksB:'Thank you for having me at your wedding. I would love to see some photos if you can share them.',file:'{name} Wedding\nAddress: {address}\nCeremony Start Time:\nTotal Due Day of Wedding: {balance}'};
+let db=null,mcp,all=[],set={...BASE},cur=null,draft=null,filter='Booked',loaded=false,mailKind=null,chain=Promise.resolve();
+let tt;const toastEl=$('toast');const toast=(m,ms=5000)=>{($('dlg').open?$('dlg'):document.body).append($('toast'));$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,ms)};
+const write=fn=>{if(!db){toast('Not connected to your saved data yet. Nothing was saved.');return Promise.resolve(false)}return chain=chain.then(fn).then(()=>true,e=>{toast('That did not save: '+(e.message||e.code||'unknown problem'),9000);return false})};
+const save=(id,p)=>write(()=>db.doc('clients/'+id).update(p));
+const by=id=>all.find(c=>c.id===id);
+const ts=c=>tasks(c,today(),set);
+function when(due){const n=gap(today(),due);return n<0?`<span class="due late">${-n} day${n==-1?'':'s'} late</span>`:n==0?'<span class="due late">Today</span>':`<span class="due">${nice(due)}</span>`}
+const taskRow=t=>`<div class="task">${when(t.due)}<div><b>${h(t.t)}</b><br>${h(t.c.name)} <span class="dim">${t.c.date?'wedding '+nice(t.c.date,1):'no date yet'}</span></div><button data-open="${h(t.c.id)}">Open</button></div>`;
+function draw(){const T=today(),act=all.filter(c=>c.status!=='lost'),tk=act.flatMap(ts).sort((a,b)=>a.due<b.due?-1:1),now=tk.filter(t=>t.due<=T),soon=tk.filter(t=>t.due>T&&gap(T,t.due)<=60);
+ $('now').innerHTML=now.map(taskRow).join('');$('nowsub').textContent=!loaded?'':now.length?now.length+(now.length==1?' thing needs':' things need')+' you':all.length?'You are all caught up.':'Sync from Google Calendar to bring in your booked weddings, or add an inquiry.';
+ $('soon').innerHTML=soon.map(taskRow).join('')||'<p class="dim">Nothing due.</p>';
+ const m0=new Date();m0.setDate(1);let e='';for(let i=0;i<13;i++){const m=new Date(m0.getFullYear(),m0.getMonth()+i,1),k=iso(m).slice(0,7),w=act.filter(c=>c.date?.startsWith(k)).sort((a,b)=>b.date<a.date?-1:1);e+=`<div>${w.map(c=>`<button data-open="${h(c.id)}" class="${c.steps.deposit?'':'open'}" title="${h(c.name)}, ${nice(c.date)}" aria-label="${h(c.name)}, ${nice(c.date)}">${+c.date.slice(8)}</button>`).join('')}<span>${m.toLocaleDateString('en-US',{month:innerWidth<700?'narrow':'short'})}</span></div>`}
+ $('eq').innerHTML=e;
+ const up=act.filter(c=>c.steps.deposit&&c.date>=T).sort((a,b)=>a.date<b.date?-1:1);
+ if(loaded)$('sum').textContent=up.length?`${up.length} booked. Next is ${up[0].name} on ${nice(up[0].date,1)}, in ${gap(T,up[0].date)} days. Outlined blocks are open inquiries.`:'No upcoming bookings yet. Each booked wedding becomes a block above its month.';
+ const q=up.filter(c=>c.quote);$('money').textContent=up.length?`Upcoming: ${usd(q.reduce((s,c)=>s+c.quote,0))} quoted, ${usd(q.reduce((s,c)=>s+(c.steps.final?0:c.quote-(c.deposit||set.retainer)),0))} still to collect${q.length<up.length?`. ${up.length-q.length} without a price saved`:''}.`:'';
+ $('chips').innerHTML=['Inquiries','Booked','Past','Not booked','All'].map(f=>`<button data-f="${f}" aria-pressed="${f===filter}">${f} ${f==='All'?all.length:all.filter(c=>stage(c,T)===f).length}</button>`).join('');
+ const s=$('q').value.toLowerCase();
+ const list=all.filter(c=>(s||filter==='All'||stage(c,T)===filter)&&(c.name+' '+c.venue+' '+c.email).toLowerCase().includes(s)).sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1);
+ $('rows').innerHTML=list.map(c=>{const n=ts(c)[0];return`<tr><td data-l="Date">${nice(c.date,1)}</td><td data-l="Couple"><button data-open="${h(c.id)}">${h(c.name||'No name')}</button></td><td data-l="Venue">${h((c.venue||'').split(',')[0])}</td><td data-l="Quote">${c.quote?usd(c.quote):''}</td><td data-l="Next step">${n?h(n.t)+' <span class="dim">'+nice(n.due)+'</span>':''}</td></tr>`}).join('')||'<tr><td colspan="5">Nobody here yet.</td></tr>';
+ if(cur)steps()}
+const F=[['name','Couple'],['date','Wedding date','date'],['venue','Venue and location'],['email','Email','email'],['phone','Phone','tel'],['quote','Quote ($)','number'],['deposit','Deposit received ($)','number'],['method','Paid by'],['docUrl','Planning file link','url'],['spotify','Spotify link','url'],['apple','Apple Music link','url'],['notes','Notes','area']];
+const field=(k,l,t,v,id)=>`<label class="${t==='area'?'wide':''}" for="${id}">${l}${t==='area'?`<textarea id="${id}" data-k="${k}" rows="4">${h(v)}</textarea>`:`<input id="${id}" data-k="${k}" type="${t||'text'}" value="${h(v)}" autocomplete="off"${t==='number'?' min="0" step="1"':''}>`}</label>`;
+const clean=(k,v)=>k==='quote'||k==='deposit'?(v===''?null:+v):v.trim();
+function sameVenue(c){const k=(c.venue||'').toLowerCase().replace(/[^a-z ]/g,'').split(' ').filter(w=>w.length>3).slice(0,2).join(' ');return k?all.filter(o=>o.id!==c.id&&o.quote&&(o.venue||'').toLowerCase().replace(/[^a-z ]/g,'').includes(k)).sort((a,b)=>a.date<b.date?1:-1).slice(0,4):[]}
+function hints(c){const x=c.date?all.filter(o=>o.id!==c.id&&o.status!=='lost'&&o.date===c.date):[];$('clash').hidden=!x.length;$('clash').textContent=x.map(o=>(o.steps.deposit?'You are already booked that day: ':'You have another inquiry for that day: ')+o.name).join('. ')}
+function steps(){const c=by(cur);if(!c)return;const nx=ts(c)[0]?.k,s=c.steps||{},v=sameVenue(c);hints(c);
+ $('dname').textContent=c.name||'No name';$('dwhen').textContent=(c.date?nice(c.date,1)+(c.date>=today()?', in '+gap(today(),c.date)+' days':''):'No date yet')+(c.status==='lost'?'. Marked as not booked':'');
+ const a={quoted:'<button data-mail="quote">Write quote</button>',asked:'<button data-mail="ask">Write email</button>',calendar:s.calendar?(https(c.eventUrl)?`<a class="btn" target="_blank" rel="noopener" href="${h(c.eventUrl)}">Open event</a>`:''):'<button data-do="cal">Add to calendar</button>',doc:https(c.docUrl)?`<span class="row"><a class="btn" target="_blank" rel="noopener" href="${h(c.docUrl)}">Open file</a>${s.doc?'':'<button data-mail="doc">Write email</button>'}</span>`:'<button data-do="doc">Create file</button>',songs:[['spotify','Spotify'],['apple','Apple Music']].filter(x=>https(c[x[0]])).map(x=>`<a class="btn" target="_blank" rel="noopener" href="${h(c[x[0]])}">${x[1]}</a>`).join(' '),thanks:'<button data-mail="thanks">Write email</button>'};
+ $('steps').innerHTML='<h3>Progress</h3>'+STEPS.map(([k,l])=>`<div class="step ${k===nx?'next':''}"><button class="tick" data-tick="${k}" aria-pressed="${!!s[k]}" aria-label="${h(l)}">${s[k]?'✓':''}</button><div>${l}${s[k]?` <span class="dim">${nice(s[k],1)}</span>`:''}${k==='quoted'&&!s[k]&&v.length?`<br><span class="dim">Same venue before: ${v.map(o=>usd(o.quote)+' ('+nice(o.date,1)+')').join(', ')}</span>`:''}</div><div>${s[k]&&!['calendar','doc','songs'].includes(k)?'':a[k]||''}</div></div>`).join('');
+ $('danger').innerHTML=(s.deposit?'':'<button data-do="day">What is on my calendar that day?</button>')+`<button data-do="lost">${c.status==='lost'?'Make active again':'Mark as not booked'}</button><button data-do="del">Delete</button>`}
+function open(id){const c=by(id);if(!c)return;cur=id;draft=null;$('mail').innerHTML=$('paste').innerHTML='';mailKind=null;steps();$('form').innerHTML='<h3 style="margin-bottom:12px">Details</h3><div class="grid">'+F.map(f=>field(f[0],f[1],f[2],c[f[0]],'f-'+f[0])).join('')+'</div>';if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
+function inquiry(d){cur=null;draft=d||{};$('dname').textContent='New inquiry';$('dwhen').textContent='';$('steps').innerHTML=$('mail').innerHTML=$('danger').innerHTML='';$('clash').hidden=true;
+ $('paste').innerHTML='<label for="raw">Paste the inquiry email and the fields fill themselves in<textarea id="raw" rows="5"></textarea></label>';
+ $('form').innerHTML='<div class="grid">'+F.filter(f=>['name','date','venue','email','phone','quote','notes'].includes(f[0])).map(f=>field(f[0],f[1],f[2],draft[f[0]],'f-'+f[0])).join('')+'</div><button class="main" id="create" style="margin-top:16px">Save inquiry</button>';hints(draft);if(!$('dlg').open)$('dlg').showModal()}
+const KIND={quote:['quoted','Quote'],ask:['asked','Deposit request'],doc:['doc','Planning file email'],thanks:['thanks','Thank-you email']};
+function compose(k){const c=by(cur);mailKind=k;$('mail').innerHTML=`<div class="box"><h3>${KIND[k][1]}</h3>${k==='quote'&&!c.quote?'<p class="late">Enter the quote price under Details first, then write this again.</p>':''}<label for="m-to">To<input id="m-to" type="email" value="${h(c.email)}"></label><label for="m-s">Subject<input id="m-s" value="${h(fill(set[k+'S'],c,set))}"></label><label for="m-b">Message<textarea id="m-b" rows="12">${h(fill(set[k+'B'],c,set))}</textarea></label><div class="row"><a class="btn main" id="m-y" target="_blank" rel="noopener">Open in Yahoo Mail</a><button data-do="copy">Copy message</button><button data-do="sent">I sent it</button><button data-do="nomail">Cancel</button></div><p class="dim">Nothing is sent from here. You press Send in Yahoo, then come back and choose "I sent it".</p></div>`;yahoo();$('mail').scrollIntoView({block:'start'})}
+const yahoo=()=>{$('m-y').href='https://compose.mail.yahoo.com/?to='+encodeURIComponent($('m-to').value)+'&subject='+encodeURIComponent($('m-s').value)+'&body='+encodeURIComponent($('m-b').value)};
+const tick=(id,k,on)=>save(id,{steps:{[k]:on?today():null}});
+async function call(server,tool,input){mcp??=await claude.use('mcp');if(!mcp){mcp=undefined;throw{message:'Google is not available in this view. Open the page on claude.ai while signed in.'}}const r=await mcp.callTool(server,tool,input);let p=r.payload;if(typeof p==='string')try{p=JSON.parse(p)}catch{}return p||{}}
+const why=e=>({server_not_connected:'That Google account is not connected. Connect it in your claude.ai settings.',needs_reauth:'Google needs you to sign in again in your claude.ai settings.',approval_required:'You need to allow this first. Nothing was changed.',consent_required:'You need to allow this first. Nothing was changed.'}[e.code]||e.message||'Something went wrong.');
+async function list(input){let out=[],pt;do{const p=await call('Google Calendar','list_events',{...input,...(pt?{pageToken:pt}:{})});out=out.concat(p.events||[]);pt=p.nextPageToken}while(pt);return out}
+async function sync(){if(!db||!loaded)return toast('Your saved weddings are still loading. Try again in a moment.');const T=today(),span={startTime:addD(T,-45)+'T00:00:00',endTime:addD(T,1100)+'T00:00:00',pageSize:50},seen=new Map();
+ for(const w of['wedding','quoted','paid'])for(const e of await list({...span,fullText:w}))if(e.colorId==='6'&&e.status!=='cancelled'&&!e.recurringEventId)seen.set(e.id,e);
+ let add=0,mv=0;for(const e of seen.values()){const p=parseEvent(e),k=all.find(c=>c.eventId===e.id);if(k){if(k.date!==p.date&&await save(k.id,{date:p.date}))mv++}else{const twin=all.find(c=>!c.eventId&&c.date===p.date&&c.name.toLowerCase()===p.name.toLowerCase());if(twin){if(await save(twin.id,{eventId:e.id,eventUrl:p.eventUrl,steps:{calendar:p.steps.calendar}}))add++}else if(await write(()=>db.doc('clients/ev-'+e.id).set(p)))add++}}
+ toast(`Calendar checked. ${add} added, ${mv} moved to a new date.`)}
+async function addCal(c){if(!c.date)throw{message:'Add the wedding date first.'};const paid=c.steps.deposit;
+ const desc=[c.email,c.phone,'',[c.quote?'Quoted $'+c.quote:'',paid?`Paid $${c.deposit||set.retainer} ${+paid.slice(5,7)}-${+paid.slice(8)}-${paid.slice(2,4)} ${c.method||''}`.trim():''].filter(Boolean).join('  ')].filter((x,i)=>x||i==2).join('\n').trim();
+ const p=await call('Google Calendar','create_event',{summary:c.name+' Wedding',allDay:true,startTime:c.date+'T00:00:00',endTime:addD(c.date,1)+'T00:00:00',location:c.venue||'',description:desc,colorId:'6',availability:'AVAILABILITY_FREE',notificationLevel:'NONE'});const e=p.event||p;
+ await save(c.id,{eventId:e.id||'',eventUrl:e.htmlLink||'',steps:{calendar:today()}});toast('Added to Google Calendar in Tangerine.')}
+async function addDoc(c){if(!c.date)throw{message:'Add the wedding date first.'};const title=c.date.slice(5)+'-'+c.date.slice(2,4)+' '+c.name+' Wedding',y=c.date.slice(0,4);let parentId;
+ if(set.folder){const q=await call('Google Drive','search_files',{query:`title = '${y}' and mimeType = 'application/vnd.google-apps.folder' and parentId = '${set.folder}'`,excludeContentSnippets:true});parentId=q.files?.[0]?.id;if(!parentId){const f=await call('Google Drive','create_file',{title:y,contentMimeType:'application/vnd.google-apps.folder',parentId:set.folder});parentId=(f.file||f).id}}
+ const L=fill(set.file,c,set).split('\n'),html='<html><body><h1>'+h(L[0])+'</h1>'+L.slice(1).map(l=>'<p>'+(h(l)||'&nbsp;')+'</p>').join('')+'</body></html>';
+ const r=await call('Google Drive','create_file',{title,textContent:html,contentMimeType:'text/html',...(parentId?{parentId}:{})}),f=r.file||r;if(!f.id)throw{message:'Google did not return the new file. Check your Drive for "'+title+'" before trying again.'};
+ const url='https://docs.google.com/document/d/'+f.id+'/edit?usp=sharing';await save(c.id,{docUrl:url});if($('f-docUrl'))$('f-docUrl').value=url;
+ let m='Planning file created. ';try{await call('Google Drive','share_file',{fileId:f.id,permissionId:'anyoneWithLink',role:'writer'});m+='Anyone with the link can edit it.'}catch(e){m+='The link is not shared yet, so turn that on in Google Docs. '+why(e)}
+ if(c.eventId)try{await call('Google Calendar','update_event',{eventId:c.eventId,addedAttachments:[{fileUrl:url,title}],notificationLevel:'NONE'})}catch{m+=' It could not be attached to the calendar event.'}
+ toast(m,9000);if(cur===c.id)setTimeout(()=>compose('doc'),300)}
+async function busy(b,fn){b.disabled=true;const t=b.textContent;b.textContent='Working…';try{await fn()}catch(e){toast(why(e),9000)}finally{b.disabled=false;b.textContent=t}}
+function show(){const v=['todo','weddings','templates'].find(x=>'#'+x===location.hash)||'todo';for(const x of['todo','weddings','templates'])$('v-'+x).hidden=x!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+function tpl(){const n=[['retainer','Deposit ($)','number'],['off','Reception-only discount ($)','number'],['months','Months ahead for the planning file','number']],b=[['quote','Quote email'],['ask','Deposit request email'],['doc','Planning file email'],['thanks','Thank-you email']];
+ $('tpl').innerHTML=n.map(f=>field(f[0],f[1],f[2],set[f[0]],'t-'+f[0])).join('')+b.map(([k,l])=>`<div class="wide box"><h3>${l}</h3>${field(k+'S','Subject','',set[k+'S'],'t-'+k+'S')}<label for="t-${k}B">Message<textarea id="t-${k}B" data-k="${k}B" rows="10">${h(set[k+'B'])}</textarea></label></div>`).join('')+`<div class="wide box"><h3>Planning file</h3><label for="t-file">First line becomes the heading<textarea id="t-file" data-k="file" rows="9">${h(set.file)}</textarea></label></div>`}
+document.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.open)return open(d.open);if(d.f){filter=d.f;return draw()}if(d.tick){const c=by(cur);const on=!c.steps[d.tick],p={steps:{[d.tick]:on?today():null}};if(d.tick==='deposit'&&on&&!c.deposit){p.deposit=set.retainer;$('f-deposit').value=set.retainer}return save(cur,p)}if(d.mail)return compose(d.mail);
+ if(b.id==='add')return inquiry();if(b.id==='close')return $('dlg').close();if(b.id==='sync')return busy(b,sync);
+ if(b.id==='create'){const v={};$('form').querySelectorAll('[data-k]').forEach(e=>v[e.dataset.k]=clean(e.dataset.k,e.value));if(!v.name)return toast('Add the couple\'s name first.');const c={docUrl:'',spotify:'',apple:'',method:'',deposit:null,eventId:'',eventUrl:'',...v,status:'active',created:today(),steps:{}};if(!db)return toast('Not connected to your saved data yet. Nothing was saved.');const r=db.collection('clients').doc();b.disabled=true;if(await write(()=>r.set(c))){if(!by(r.id))all.push({...c,id:r.id});draw();open(r.id)}else b.disabled=false;return}
+ const c=by(cur);if(!c||!d.do)return;
+ if(d.do==='cal')busy(b,()=>addCal(c));if(d.do==='doc')busy(b,()=>addDoc(c));
+ if(d.do==='day')busy(b,async()=>{if(!c.date)throw{message:'Add the wedding date first.'};const e=await list({startTime:c.date+'T00:00:00',endTime:addD(c.date,1)+'T00:00:00',pageSize:50});toast(e.length?'That day: '+e.map(x=>x.summary||'Busy').join(', '):'Your calendar is clear that day.',9000)});
+ if(d.do==='lost')save(cur,{status:c.status==='lost'?'active':'lost'});
+ if(d.do==='del'){if(b.dataset.sure){const id=cur;if(await write(()=>db.doc('clients/'+id).delete()))$('dlg').close()}else{b.dataset.sure=1;b.textContent='Delete for good?'}}
+ if(d.do==='nomail'){$('mail').innerHTML=''}if(d.do==='sent'){if(await tick(cur,KIND[mailKind][0],true)){$('mail').innerHTML='';toast('Marked as sent.')}}
+ if(d.do==='copy')navigator.clipboard.writeText($('m-b').value).then(()=>toast('Message copied.'),()=>{$('m-b').select();toast('Press Ctrl or Cmd and C to copy.')})});
+document.addEventListener('input',ev=>{const e=ev.target;if(e.id==='q')draw();if(/^m-/.test(e.id))yahoo();
+ if(e.id==='raw'){const p=parseInquiry(e.value);for(const k in p)if(p[k]&&$('f-'+k)){$('f-'+k).value=p[k];draft[k]=p[k]}hints({...draft,id:null})}
+ if(draft&&e.dataset.k){draft[e.dataset.k]=e.value;if(e.dataset.k==='date')hints({...draft,id:null})}});
+document.addEventListener('change',ev=>{const e=ev.target,k=e.dataset.k;if(!k)return;if(cur&&e.closest('#form')){if(k==='date'&&e.value&&!okDate(e.value))return;save(cur,{[k]:clean(k,e.value)})}
+ if(e.closest('#tpl')){const v=e.type==='number'?+e.value:e.value;set[k]=v;write(()=>db.doc('settings/main').set({...set})).then(ok=>ok&&toast('Saved.'))}});
+$('dlg').addEventListener('close',()=>{cur=draft=null});
+addEventListener('hashchange',show);addEventListener('resize',draw);
+addEventListener('claude:export',e=>e.detail.setRows('#rows',all.map(c=>({Date:c.date,Couple:c.name,Venue:c.venue,Email:c.email,Phone:c.phone,Quote:c.quote,Stage:stage(c,today()),Notes:c.notes}))));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({cur,draft,filter}));let back={};hot?.ready?.(d=>{back=d||{};if(back.filter)filter=back.filter;if(back.draft)inquiry(back.draft)});
+show();tpl();draw();
+(async()=>{const slow=setTimeout(()=>{if(!loaded)$('sum').textContent='Your saved weddings cannot be reached yet. Still trying.'},10000);
+ db=await window.claude?.use('db')||null;if(!db){clearTimeout(slow);$('sum').textContent='Sign in to claude.ai and open this page there to see your weddings.';return}
+ const bad=()=>{clearTimeout(slow);$('sum').textContent='Your saved weddings could not be loaded. Close this page and open it again.'};
+ db.collection('clients').onSnapshot(s=>{all=s.docs.map(d=>({steps:{},...d.data(),id:d.id}));if(!s.metadata.fromCache){loaded=true;clearTimeout(slow)}if(cur&&!by(cur)&&loaded)$('dlg').close();draw();if(back.cur&&by(back.cur)){open(back.cur);back={}}},bad);
+ db.doc('settings/main').onSnapshot(s=>{if(s.exists)set={...BASE,...s.data()};if(!$('tpl').contains(document.activeElement))tpl();draw()},()=>{})})();
+}
+</script></body></html>
